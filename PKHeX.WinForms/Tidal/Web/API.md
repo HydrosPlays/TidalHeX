@@ -58,11 +58,11 @@ Responses carry `Cache-Control: max-age=31536000` when the URL has `v`; the UI b
 |---|---|---|
 | `box.get` | `{ box }` | `BoxData` |
 | `box.party` | – | `PartyData` |
-| `box.move` | `{ from: SlotRef, to: SlotRef, mode: 'move'|'clone'|'overwrite' }` | `bool` (`move` swaps when the target is occupied) |
+| `box.move` | `{ from: SlotRef, to: SlotRef, mode: 'move'|'clone'|'overwrite', verbatim?: bool }` | `bool` (`move` swaps when the target is occupied; `verbatim` = Ctrl, no slot transition between box and party) |
 | `box.delete` | `{ slot: SlotRef }` | `bool` |
 | `box.view` | `{ slot: SlotRef }` | `EditorState` (loads the slot into the editor) |
-| `box.dropFile` | `{ slot }` + dropped files (postMessageWithAdditionalObjects) | `{ placed, save }` — a Pokémon/gift file is written into the slot (classic slot drop); anything else is opened like `openDropped` |
-| `box.set` | `{ slot: SlotRef }` | `bool` (writes the editor Pokémon into the slot) |
+| `box.dropFile` | `{ slot, verbatim?: bool }` + dropped files (postMessageWithAdditionalObjects) | `{ placed, save }` — a Pokémon/gift file is written into the slot (classic slot drop); anything else is opened like `openDropped` |
+| `box.set` | `{ slot: SlotRef, verbatim?: bool }` | `bool` (writes the editor Pokémon into the slot; `verbatim` skips the automatic fixes) |
 | `box.legality` | `{ slot: SlotRef }` | `{ valid: bool, report: string }` |
 | `box.exportFile` | `{ slot: SlotRef }` | `bool` (save-as dialog) |
 | `box.undo` / `box.redo` | – | `bool` |
@@ -112,7 +112,7 @@ SaveSummary { loaded, blank, game, icons, version, generation, context, ot, tid,
               boxCount, slotsPerBox, pokemonCount, slotCount, dexCaught, dexTotal, hasParty, hasBox, exportable, edited,
               party: SlotDto[] }
 RecentFile  { path, name, folder, exists }
-UiSettings  { reducedMotion: bool, checkForUpdates: bool, hideSecrets: bool, theme: 'light' | 'dark' | 'pss' | 'za' | 'pixel' | 'arceus', encountersInGameOnly: bool, giftsInGameOnly: bool }
+UiSettings  { reducedMotion: bool, checkForUpdates: bool, hideSecrets: bool, theme: 'light' | 'dark' | 'pss' | 'za' | 'pixel' | 'arceus', encountersInGameOnly: bool, giftsInGameOnly: bool, slotVerbatimAlwaysVisible: bool }
 BoxData     { box, name, boxCount, wallpaper, slots: SlotDto[] }
 PartyData   { slots: SlotDto[] }
 SlotDto     { box, slot, empty, species, form, name, nickname, level, gender, shiny, egg, legal: bool|null,

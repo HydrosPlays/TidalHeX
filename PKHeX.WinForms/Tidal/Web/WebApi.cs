@@ -434,6 +434,7 @@ internal sealed partial class WebApi
         HideSecrets = Settings.Privacy.HideSecretDetails,
         EncountersInGameOnly = Settings.EncounterDb.FilterUnavailableSpecies,
         GiftsInGameOnly = Settings.MysteryDb.FilterUnavailableSpecies,
+        SlotVerbatimAlwaysVisible = Settings.Display.SlotVerbatimAlwaysVisible,
     };
 
     /// <summary> The theme's name in the page (data-theme, UiSettings.Theme). </summary>

@@ -48,7 +48,7 @@ The classic PKHeX window is still there, restyled with the TidalHeX ocean theme.
 ### A new interface
 
 - **Home screen** with your party along the top, large tiles for Pokémon, Boxes, Encounters, Mystery Gifts, Save Tools, Open File and your recent saves, and a dock for quick actions (open, Save Manager, export, check every Pokémon, settings, classic mode).
-- **Boxes**: a large box grid with your party and a details panel. Drag to move, Shift+drag to clone, Alt+drag to overwrite, with undo and redo. Drop a Pokémon or Mystery Gift file onto a slot to place it straight into that slot.
+- **Boxes**: a large box grid with your party and a details panel. Drag to move, Shift+drag to clone, Alt+drag to overwrite, and hold Ctrl as well to skip PKHeX's automatic fixes, with undo and redo. Drop a Pokémon or Mystery Gift file onto a slot to place it straight into that slot.
 - **Pokémon editor** split into Overview, Met, Stats, Moves, Trainer and Extras, with a large sprite, a live legality card, a stat chart and one-click actions (max IVs, suggested moves, suggested met location and more). Ribbons, memories and medals open PKHeX's own editors.
 - **PKHeX's editor shortcuts kept**: Alt+click the shiny star to keep the PID and change the SID (so PID/IV-correlated Pokémon stay legal), Shift+click for a square shiny, Ctrl+click for a star shiny.
 - **Forms**: the form picker shows each form's sprite, gender forms (Meowstic, Indeedee and others) stay in step with the gender, and Gen 3 Deoxys explains that its forme comes from the game it's in.

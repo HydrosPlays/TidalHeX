@@ -22,7 +22,7 @@
     view: 'home',
     save: null,
     recent: [],
-    settings: { reducedMotion: false, hideSecrets: false, encountersInGameOnly: true, giftsInGameOnly: true, theme: 'light' },
+    settings: { reducedMotion: false, hideSecrets: false, encountersInGameOnly: true, giftsInGameOnly: true, slotVerbatimAlwaysVisible: false, theme: 'light' },
     version: '',
     tidalVersion: '',
     update: null, // { state: UpdateState, phase: 'available' | 'downloading' | 'restarting', received, total }
@@ -233,7 +233,7 @@
         const slot = slotUnder(e);
         dragDepth = 0; store.dragOver = false; store.dropSlot = null;
         const sent = slot
-          ? T.dropFiles(e.dataTransfer.files, 'box.dropFile', { slot: JSON.parse(slot) })
+          ? T.dropFiles(e.dataTransfer.files, 'box.dropFile', { slot: JSON.parse(slot), verbatim: e.ctrlKey })
           : T.dropFiles(e.dataTransfer.files);
         sent.catch(err => store.toast(err.message, 'error'));
       });

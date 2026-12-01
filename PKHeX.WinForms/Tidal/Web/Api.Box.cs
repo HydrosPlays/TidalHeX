@@ -20,12 +20,12 @@ internal sealed partial class WebApi
         Bridge.Register("box.move", c =>
         {
             var args = c.Get<MoveArgs>();
-            return MoveSlot(args.From, args.To, ParseMoveMode(args.Mode));
+            return MoveSlot(args.From, args.To, ParseMoveMode(args.Mode), args.Verbatim);
         });
         Bridge.Register("box.delete", c => DeleteSlot(c.Get<SlotArgs>().Slot));
         Bridge.Register("box.view", c => ViewSlot(c.Get<SlotArgs>().Slot));
-        Bridge.Register("box.set", c => SetSlotFromEditor(c.Get<SlotArgs>().Slot));
-        Bridge.Register("box.dropFile", c => DropFileOnSlot(c.Get<SlotArgs>().Slot, c.Files));
+        Bridge.Register("box.set", c => { var a = c.Get<SlotArgs>(); return SetSlotFromEditor(a.Slot, a.Verbatim); });
+        Bridge.Register("box.dropFile", c => { var a = c.Get<SlotArgs>(); return DropFileOnSlot(a.Slot, c.Files, a.Verbatim); });
 #if DEBUG
         // Development only: the slot-drop logic with a path, since tests can't produce real dropped files.
         Bridge.Register("dev.dropPath", c => { var a = c.Get<DevDropArgs>(); return DropFileOnSlot(a.Slot, [a.Path]); });
@@ -73,13 +73,15 @@ internal sealed partial class WebApi
     private bool IsLastPartyMember(ISlotInfo info) => info is SlotInfoParty p && SAV.IsPartyAllEggs(p.Slot);
 
     /// <summary>
-    /// Drag and drop between slots (SlotChangeManager.TrySetPKMDestination / TrySetPKMSource).
+    /// Drag and drop between slots (SlotChangeManager.TrySetPKMDestination).
     /// </summary>
     /// <remarks>
-    /// Move swaps with an occupied target; Overwrite replaces the target and empties the source; Clone copies.
-    /// Like classic internal drags, the data is written as-is (no trade/dex update). Each call is one undo step.
+    /// Move swaps with the target (an empty one too); Overwrite replaces the target and empties the source; Clone copies.
+    /// As in classic, SlotEditor does the write: box to box and party to party copy the raw slot bytes, while box/party
+    /// moves apply the storage transition (party stats, slot conditioning) unless <paramref name="verbatim"/> (Ctrl).
+    /// The checks before it give the classic warnings. Each call is one undo step.
     /// </remarks>
-    private bool MoveSlot(SlotRef from, SlotRef to, MoveMode mode)
+    private bool MoveSlot(SlotRef from, SlotRef to, MoveMode mode, bool verbatim)
     {
         var source = GetSlotInfo(from);
         var dest = GetSlotInfo(to);
@@ -122,27 +124,14 @@ internal sealed partial class WebApi
         }
 
         var slots = Session.Slots;
-        bool ok;
-        if (mode == MoveMode.Clone)
+        var result = mode switch
         {
-            ok = slots.Set(dest, pk, SlotTouchType.Swap) == SlotTouchResult.Success;
-        }
-        else if (swap)
-        {
-            ok = slots.Swap(source, dest) == SlotTouchResult.Success;
-        }
-        else
-        {
-            // Target first, then empty the source: emptying a party source slides the party down, which would
-            // otherwise shift the target index and overwrite/keep the wrong Pokémon. One undo step.
-            ok = slots.Batch([source, dest], _ =>
-            {
-                dest.WriteTo(sav, pk, EntityImportSettings.None);
-                source.WriteTo(sav, sav.BlankPKM, EntityImportSettings.None);
-            });
-        }
+            MoveMode.Clone => slots.Clone(source, dest, verbatim),
+            MoveMode.Overwrite => slots.MoveOverwrite(source, dest, verbatim),
+            _ => slots.Swap(source, dest, verbatim), // also a plain move into an empty slot (party moves keep it packed)
+        };
 
-        if (!ok)
+        if (result != SlotTouchResult.Success)
         {
             Warn(MsgSaveSlotBadData);
             return false;
@@ -198,9 +187,10 @@ internal sealed partial class WebApi
     }
 
     /// <summary>
-    /// ContextMenuSAV.ClickSet: writes the editor Pokémon into the slot (with the save's trade/dex update settings).
+    /// ContextMenuSAV.ClickSet: writes the editor Pokémon into the slot (with the save's trade/dex update settings),
+    /// or ClickSetVerbatim: written as is, without those automatic fixes.
     /// </summary>
-    private bool SetSlotFromEditor(SlotRef slot)
+    private bool SetSlotFromEditor(SlotRef slot, bool verbatim = false)
     {
         var pk = EditorSvc.Prepare(); // finalized like PKHeX's PreparePKM (stats, moves, EC, dates, checksum)
         if (!IsEditorComplete(pk))
@@ -239,7 +229,7 @@ internal sealed partial class WebApi
                 return false;
         }
 
-        if (Session.Slots.Set(info, pk) != SlotTouchResult.Success)
+        if (Session.Slots.Set(info, pk, GetSlotWriteSettings(verbatim)) != SlotTouchResult.Success)
         {
             Warn(MsgSaveSlotBadData);
             return false;
@@ -251,9 +241,9 @@ internal sealed partial class WebApi
 
     /// <summary>
     /// SlotChangeManager.HandleDropPKM / TryLoadFiles: a Pokémon (or gift) file dropped onto a slot is converted and
-    /// written into that slot. Anything else (a save, a folder, box data) is opened like a normal drop, as in classic.
+    /// written into that slot (as is with Ctrl). Anything else (a save, a folder, box data) is opened like a normal drop, as in classic.
     /// </summary>
-    private SlotDropResult DropFileOnSlot(SlotRef slot, IReadOnlyList<string> files)
+    private SlotDropResult DropFileOnSlot(SlotRef slot, IReadOnlyList<string> files, bool verbatim = false)
     {
         if (files.Count == 0)
             return new SlotDropResult(false, null);
@@ -297,7 +287,7 @@ internal sealed partial class WebApi
                 return new SlotDropResult(false, null);
         }
 
-        if (Session.Slots.Set(info, pk) != SlotTouchResult.Success)
+        if (Session.Slots.Set(info, pk, GetSlotWriteSettings(verbatim)) != SlotTouchResult.Success)
         {
             Warn(MsgSaveSlotBadData);
             return new SlotDropResult(false, null);
@@ -310,6 +300,9 @@ internal sealed partial class WebApi
         Toast("success", $"Placed {name} in {where}");
         return new SlotDropResult(true, null);
     }
+
+    /// <summary> Slot writes from outside the boxes: the save's import settings, or none of the automatic fixes (Ctrl). </summary>
+    private static EntityImportSettings GetSlotWriteSettings(bool verbatim) => verbatim ? EntityImportSettings.Verbatim : default;
 
     /// <summary>
     /// ContextMenuSAV.CheckDest.

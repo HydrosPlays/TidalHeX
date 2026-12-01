@@ -101,6 +101,9 @@ public sealed record UiSettings
 
     /// <summary> Mystery Gift database: only gifts the loaded game can hold (PKHeX setting MysteryDb.FilterUnavailableSpecies). </summary>
     public bool GiftsInGameOnly { get; init; }
+
+    /// <summary> Always offer "Set from editor as is" in the slot menu, not only with Ctrl (PKHeX setting Display.SlotVerbatimAlwaysVisible). </summary>
+    public bool SlotVerbatimAlwaysVisible { get; init; }
 }
 
 /// <summary>

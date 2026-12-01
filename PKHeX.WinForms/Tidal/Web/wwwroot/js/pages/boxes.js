@@ -35,7 +35,7 @@ window.TidalPages.boxes = {
       } finally { this.loading = false; }
     },
     setHints() {
-      this.store.note = this.store.placing ? 'Click a slot to place the Pokémon from the editor' : 'Drag to move · Shift+drag to clone · Alt+drag to overwrite';
+      this.store.note = this.store.placing ? 'Click a slot to place the Pokémon from the editor' : 'Drag to move · Shift+drag to clone · Alt+drag to overwrite · add Ctrl to skip automatic fixes';
       this.store.hints = [
         { glyph: 'X', label: 'Export save', run: () => this.store.exportSave() },
         { glyph: 'Y', label: 'Legality', run: () => this.legality() },
@@ -56,9 +56,9 @@ window.TidalPages.boxes = {
       const state = await this.store.call('box.view', { slot: { box: ref.box, slot: ref.slot } }).catch(() => null);
       if (state) this.store.loadEditor(state);
     },
-    async setFromEditor(ref = this.sel) {
+    async setFromEditor(ref = this.sel, verbatim = false) {
       if (!ref) return;
-      if (await this.store.call('box.set', { slot: { box: ref.box, slot: ref.slot } }).catch(() => false)) { this.store.toast('Saved the editor Pokémon here', 'success'); await this.load(); }
+      if (await this.store.call('box.set', { slot: { box: ref.box, slot: ref.slot }, verbatim }).catch(() => false)) { this.store.toast('Saved the editor Pokémon here', 'success'); await this.load(); }
     },
     async remove(ref = this.sel) {
       if (!ref || !this.selected || this.selected.empty) return;
@@ -78,6 +78,9 @@ window.TidalPages.boxes = {
       const items = [];
       if (!slot.empty) items.push({ icon: 'edit', label: 'Edit', kbd: 'Enter', run: () => this.edit(ref) });
       items.push({ icon: 'save', label: 'Set from editor', run: () => this.setFromEditor(ref) });
+      // PKHeX's "Set (verbatim)": with Ctrl held, or always with Display.SlotVerbatimAlwaysVisible.
+      if (e.ctrlKey || this.store.settings.slotVerbatimAlwaysVisible)
+        items.push({ icon: 'save', label: 'Set from editor as is', run: () => this.setFromEditor(ref, true) });
       if (!slot.empty) {
         items.push({ icon: 'shield', label: 'Legality report', run: () => this.legality(ref) });
         items.push({ icon: 'file', label: 'Export file…', run: () => this.exportFile(ref) });
@@ -118,7 +121,7 @@ window.TidalPages.boxes = {
       if (!d.active) { this.select(d.ref); return; }
       if (!to || (to.box === d.ref.box && to.slot === d.ref.slot)) return;
       const mode = e.shiftKey ? 'clone' : e.altKey ? 'overwrite' : 'move';
-      const ok = await this.store.call('box.move', { from: d.ref, to, mode }).catch(() => false);
+      const ok = await this.store.call('box.move', { from: d.ref, to, mode, verbatim: e.ctrlKey }).catch(() => false);
       if (ok) { this.sel = to; await this.load(); }
     },
     isDrop(ref) { return this.dropAt && this.dropAt.box === ref.box && this.dropAt.slot === ref.slot; },

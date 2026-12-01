@@ -13,11 +13,12 @@ public sealed record SlotRef(int Box, int Slot)
 }
 
 public sealed record BoxArgs(int Box);
-public sealed record SlotArgs(SlotRef Slot);
+/// <param name="Verbatim"> Write without automatic fixes (classic Ctrl+drop / "Set (verbatim)"); for <c>box.set</c> and <c>box.dropFile</c>. </param>
+public sealed record SlotArgs(SlotRef Slot, bool Verbatim = false);
 
 /// <summary> Result of <c>box.dropFile</c>: the Pokémon was placed in the slot, or the file was opened normally (Save is set if a save loaded). </summary>
 public sealed record SlotDropResult(bool Placed, SaveSummary? Save);
-public sealed record MoveArgs(SlotRef From, SlotRef To, string? Mode);
+public sealed record MoveArgs(SlotRef From, SlotRef To, string? Mode, bool Verbatim = false);
 public sealed record PathArgs(string Path);
 public sealed record LibraryArgs(string? Id, bool Refresh);
 public sealed record ThemeArgs(string Theme);

@@ -101,7 +101,7 @@ internal sealed partial class EditorService
 
         pk.FixMoves();
         FixRelearn(pk);
-        if (Program.Settings.SlotWrite.SetUpdatePKM)
+        if (Program.Settings.SlotWrite is { WriteVerbatim: false, SetUpdatePKM: true }) // Main's ModifyPKM
             FixMemories(pk);
         pk.RefreshChecksum();
         return pk;
