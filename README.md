@@ -268,6 +268,6 @@ TidalHeX is built on [PKHeX](https://github.com/kwsch/PKHeX) by Kaphotics and it
 
 - [Vue.js](https://vuejs.org/) and [anime.js](https://animejs.com/) power the interface (both MIT licensed).
 - [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) hosts it.
-- From PKHeX: QR code generation from [QRCoder](https://github.com/codebude/QRCoder) ([MIT](https://github.com/codebude/QRCoder/blob/master/LICENSE.txt)), the shiny sprite collection from [pokesprite](https://github.com/msikma/pokesprite) ([MIT](https://github.com/msikma/pokesprite/blob/master/LICENSE)), and the Pokémon Legends: Arceus sprite collection from the [National Pokédex - Icon Dex](https://www.deviantart.com/pikafan2000/art/National-Pokedex-Version-Delta-Icon-Dex-824897934) project and its contributors.
+- From PKHeX: QR code generation from [QRCoder](https://github.com/codebude/QRCoder) ([MIT](https://github.com/codebude/QRCoder/blob/master/LICENSE.txt)), the shiny sprite collection from [pokesprite](https://github.com/msikma/pokesprite) ([MIT](https://github.com/msikma/pokesprite/blob/master/license.md)), and the Pokémon Legends: Arceus sprite collection from the [National Pokédex - Icon Dex](https://www.deviantart.com/pikafan2000/art/National-Pokedex-Version-Delta-Icon-Dex-824897934) project and its contributors.
 
 Pokémon and all related names, sprites, game art and data are © Nintendo, Game Freak and The Pokémon Company. TidalHeX is a fan project and is not affiliated with or endorsed by them.
